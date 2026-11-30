@@ -20,8 +20,8 @@ struct SillageApp: App {
             ZStack {
                 TabView(selection: $tab) {
                     Tab("Activités", systemImage: "point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath.fill", value: "Activités") { ActivitiesView() }
-                    Tab("Appareils", systemImage: "sensor.fill", value: "Appareils") { DevicesView() }
                     Tab("Planifier", systemImage: "calendar.badge.plus", value: "Planifier") { PlanView() }
+                    Tab("Appareils", systemImage: "sensor.fill", value: "Appareils") { DevicesView() }
                     Tab("Réglages", systemImage: "gearshape.fill", value: "Réglages") { SettingsView() }
                 }
                 .tint(Theme.accent)
