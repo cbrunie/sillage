@@ -134,17 +134,6 @@ struct DevicesView: View {
     var body: some View {
         NavigationStack {
             Group {
-                if bluetooth.allDevices.isEmpty {
-                    ContentUnavailableView {
-                        Label("Aucun appareil", systemImage: "sensor")
-                    } description: {
-                        Text("Ajoute ton compteur, ta montre ou ton ordinateur de plongée. Tes données restent sur ton iPhone, sans compte ni cloud.")
-                    } actions: {
-                        Button("Ajouter un appareil") { isAdding = true }.buttonStyle(.borderedProminent)
-                        Button("Voir une démo") { Demo.shared.isOn = true }
-                    }
-                    .themedScreen()
-                } else {
                     TabScreen(title: "Appareils", refresh: { await bluetooth.syncAll() }) {
                         HeaderButton(title: "Ajouter un appareil", symbol: "plus") { isAdding = true }
                     } accessory: {
@@ -163,7 +152,16 @@ struct DevicesView: View {
                         ForEach(shown, id: \.identifier) { device in
                             CardLink { DeviceView(device: device) } label: { DeviceRow(device: device) }
                         }
-                        if shown.isEmpty {
+                        if bluetooth.allDevices.isEmpty {
+                            ContentUnavailableView {
+                                Label("Aucun appareil", systemImage: "sensor")
+                            } description: {
+                                Text("Ajoute ton compteur, ta montre ou ton ordinateur de plongée avec +.")
+                            } actions: {
+                                Button("Voir une démo") { Demo.shared.isOn = true }
+                            }
+                            .listRowBackground(Color.clear).listRowSeparator(.hidden)
+                        } else if shown.isEmpty {
                             ContentUnavailableView.search(text: query).listRowBackground(Color.clear).listRowSeparator(.hidden)
                         }
                         Label("Aucun compte, aucun cloud : Sillage parle directement à tes appareils, et tes données restent sur ton iPhone.",
@@ -174,7 +172,6 @@ struct DevicesView: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     }
-                }
             }
             .navigationTitle("Appareils")
             .sheet(isPresented: $isAdding) { AddDeviceView() }

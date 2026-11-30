@@ -58,18 +58,9 @@ struct ActivitiesView: View {
 
     var body: some View {
         NavigationStack {
-            let files = bluetooth.allDevices.flatMap(\.files)
-            if files.isEmpty {
-                ContentUnavailableView {
-                    Label("Aucune activité", systemImage: "point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath")
-                } description: {
-                    Text("Synchronise un appareil depuis l'onglet Appareils : tes activités apparaîtront ici.")
-                }
-                .themedScreen()
-            } else {
-                ActivityBrowser(files: files) { await bluetooth.syncAll() }
-                    .navigationTitle("Activités")
-            }
+            // Même écran avec ou sans activité : le message « aucune activité » s'affiche dans la liste.
+            ActivityBrowser(files: bluetooth.allDevices.flatMap(\.files)) { await bluetooth.syncAll() }
+                .navigationTitle("Activités")
         }
     }
 }
@@ -125,7 +116,13 @@ struct ActivityBrowser: View {
                 ForEach(shown, id: \.self) { ActivityListRow(url: $0, pending: $pendingDeletion) }
                 if shown.isEmpty {
                     Group {
-                        if !query.isEmpty {
+                        if files.isEmpty {
+                            ContentUnavailableView {
+                                Label("Aucune activité", systemImage: "point.topright.arrow.triangle.backward.to.point.bottomleft.scurvepath")
+                            } description: {
+                                Text("Synchronise un appareil : tes activités apparaîtront ici.")
+                            }
+                        } else if !query.isEmpty {
                             ContentUnavailableView.search(text: query)
                         } else if let filter {
                             ContentUnavailableView("Aucune activité « \(filter.rawValue) »", systemImage: filter.symbol,

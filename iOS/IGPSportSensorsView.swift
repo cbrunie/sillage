@@ -13,7 +13,12 @@ struct IGPSportSensorsView: View {
                 }
                 Section {
                     if device.sensors.isEmpty {
-                        Text("Aucun capteur. Touche + pour en ajouter un.").foregroundStyle(.secondary)
+                        ContentUnavailableView {
+                            Label("Aucun capteur", systemImage: "sensor.tag.radiowaves.forward")
+                        } description: {
+                            Text("Ajoute un capteur de vitesse, de cadence ou de fréquence cardiaque avec +.")
+                        }
+                        .listRowBackground(Color.clear)
                     }
                     ForEach(device.sensors.indices, id: \.self) { index in
                         NavigationLink {
